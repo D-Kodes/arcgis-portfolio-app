@@ -1,0 +1,21 @@
+{
+  "name": "arcgis-portfolio-app",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "GIS developer portfolio app built with the ArcGIS Maps SDK for JavaScript",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@arcgis/core": "^5.2.9",
+    "@arcgis/map-components": "^5.2.9",
+    "@esri/calcite-components": "^5.2.1",
+    "chart.js": "^4.5.1"
+  },
+  "devDependencies": {
+    "vite": "^7.3.8"
+  }
+}

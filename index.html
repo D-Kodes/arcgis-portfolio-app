@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="GIS developer portfolio: a full-stack ArcGIS Maps SDK for JavaScript application." />
+    <title>GeoPortfolio Explorer</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗺️</text></svg>" />
+  </head>
+  <body>
+    <calcite-shell content-behind>
+      <calcite-navigation slot="header">
+        <calcite-navigation-logo slot="logo" heading="GeoPortfolio Explorer" description="ArcGIS Maps SDK for JavaScript" icon="globe"></calcite-navigation-logo>
+        <div slot="content-end" class="header-tools">
+          <calcite-segmented-control id="dimension" scale="s" appearance="outline-fill" label="View dimension">
+            <calcite-segmented-control-item value="2d" checked icon-start="map">2D</calcite-segmented-control-item>
+            <calcite-segmented-control-item value="3d" icon-start="globe">3D</calcite-segmented-control-item>
+          </calcite-segmented-control>
+        </div>
+      </calcite-navigation>
+
+      <calcite-shell-panel slot="panel-start" id="side" width="m" collapsed>
+        <calcite-action-bar slot="action-bar" id="actions">
+          <calcite-action-group>
+            <calcite-action data-panel="layers" text="Layers" icon="layers"></calcite-action>
+            <calcite-action data-panel="legend" text="Legend" icon="legend"></calcite-action>
+            <calcite-action data-panel="basemaps" text="Basemaps" icon="basemap"></calcite-action>
+          </calcite-action-group>
+          <calcite-action-group>
+            <calcite-action data-panel="sketch" text="Sketch" icon="pencil"></calcite-action>
+            <calcite-action data-panel="edit" text="Edit features" icon="edit-attributes"></calcite-action>
+            <calcite-action data-panel="query" text="Query" icon="search"></calcite-action>
+          </calcite-action-group>
+          <calcite-action-group>
+            <calcite-action data-panel="network" text="Network analysis" icon="road-sign"></calcite-action>
+            <calcite-action data-panel="buffer" text="Buffer analysis" icon="buffer-point"></calcite-action>
+            <calcite-action data-panel="terrain" text="Terrain and 3D" icon="contour"></calcite-action>
+            <calcite-action data-panel="dashboard" text="Dashboard" icon="graph-bar"></calcite-action>
+          </calcite-action-group>
+          <calcite-action-group slot="actions-end">
+            <calcite-action data-panel="about" text="About" icon="information"></calcite-action>
+          </calcite-action-group>
+        </calcite-action-bar>
+
+        <!-- Layers -->
+        <calcite-panel data-panel="layers" heading="Layers" hidden closable>
+          <calcite-block heading="Earthquake display" expanded>
+            <calcite-segmented-control id="quake-style" width="full" scale="s">
+              <calcite-segmented-control-item value="points">Points</calcite-segmented-control-item>
+              <calcite-segmented-control-item value="clusters" checked>Clusters</calcite-segmented-control-item>
+              <calcite-segmented-control-item value="heatmap">Heatmap</calcite-segmented-control-item>
+            </calcite-segmented-control>
+          </calcite-block>
+          <arcgis-layer-list data-view-bound drag-enabled show-errors visibility-appearance="checkbox"></arcgis-layer-list>
+        </calcite-panel>
+
+        <calcite-panel data-panel="legend" heading="Legend" hidden closable>
+          <arcgis-legend data-view-bound></arcgis-legend>
+        </calcite-panel>
+
+        <calcite-panel data-panel="basemaps" heading="Basemaps" hidden closable>
+          <arcgis-basemap-gallery data-view-bound></arcgis-basemap-gallery>
+        </calcite-panel>
+
+        <calcite-panel data-panel="sketch" heading="Sketch" description="Draw graphics; they also feed the buffer and spatial query tools." hidden closable>
+          <arcgis-sketch id="sketch" data-view-bound creation-mode="update"></arcgis-sketch>
+        </calcite-panel>
+
+        <calcite-panel data-panel="edit" heading="Edit features" description="Add and edit field notes with a coded-value domain." hidden closable>
+          <arcgis-editor id="editor" data-view-bound></arcgis-editor>
+        </calcite-panel>
+
+        <!-- Query -->
+        <calcite-panel data-panel="query" heading="Query" hidden closable>
+          <calcite-block heading="Attribute query (SQL where clause)" expanded>
+            <calcite-label>Layer
+              <calcite-select id="q-layer"></calcite-select>
+            </calcite-label>
+            <calcite-label>Field
+              <calcite-select id="q-field"></calcite-select>
+            </calcite-label>
+            <div class="row">
+              <calcite-select id="q-op" class="op">
+                <calcite-option value="=">=</calcite-option>
+                <calcite-option value="&lt;&gt;">≠</calcite-option>
+                <calcite-option value="&gt;">&gt;</calcite-option>
+                <calcite-option value="&lt;">&lt;</calcite-option>
+                <calcite-option value="LIKE">contains</calcite-option>
+              </calcite-select>
+              <calcite-input id="q-value" placeholder="Value"></calcite-input>
+            </div>
+            <calcite-input-text id="q-where" read-only prefix-text="WHERE"></calcite-input-text>
+            <calcite-button id="q-run" width="full" icon-start="search">Run attribute query</calcite-button>
+          </calcite-block>
+          <calcite-block heading="Spatial query" expanded>
+            <calcite-label>Relationship
+              <calcite-select id="sq-rel">
+                <calcite-option value="intersects">intersects</calcite-option>
+                <calcite-option value="contains">contains</calcite-option>
+                <calcite-option value="within">within</calcite-option>
+              </calcite-select>
+            </calcite-label>
+            <div class="row">
+              <calcite-button id="sq-extent" appearance="outline" icon-start="extent">Current extent</calcite-button>
+              <calcite-button id="sq-sketch" appearance="outline" icon-start="polygon">Last sketch</calcite-button>
+            </div>
+          </calcite-block>
+          <calcite-block heading="Results" expanded>
+            <calcite-notice id="q-notice" open kind="brand" width="full"><div slot="message">Run a query to see results.</div></calcite-notice>
+            <calcite-list id="q-results" label="Query results" selection-mode="none"></calcite-list>
+            <calcite-button id="q-clear" appearance="transparent" kind="neutral" icon-start="trash" width="full">Clear results</calcite-button>
+          </calcite-block>
+        </calcite-panel>
+
+        <!-- Network analysis -->
+        <calcite-panel data-panel="network" heading="Network analysis" description="ArcGIS routing services" hidden closable>
+          <calcite-notice id="net-key-warning" kind="warning" icon hidden><div slot="message">Add an API key with routing privileges to use these tools.</div></calcite-notice>
+          <calcite-tabs>
+            <calcite-tab-nav slot="title-group" id="net-tabs">
+              <calcite-tab-title selected data-mode="route">Route</calcite-tab-title>
+              <calcite-tab-title data-mode="service-area">Service area</calcite-tab-title>
+              <calcite-tab-title data-mode="closest">Closest facility</calcite-tab-title>
+            </calcite-tab-nav>
+            <calcite-tab selected>
+              <p class="hint">Click two or more stops on the map, then solve for the fastest driving route with turn-by-turn directions.</p>
+              <calcite-button id="route-solve" width="full" icon-start="road-sign">Solve route</calcite-button>
+            </calcite-tab>
+            <calcite-tab>
+              <p class="hint">Click a location to compute drive-time polygons.</p>
+              <calcite-label>Breaks (minutes)
+                <calcite-input-text id="sa-breaks" value="5, 10, 15"></calcite-input-text>
+              </calcite-label>
+            </calcite-tab>
+            <calcite-tab>
+              <p class="hint">Click an incident location. The nearest trailheads in view are used as facilities.</p>
+              <calcite-label>Facilities to find
+                <calcite-input-number id="cf-count" value="3" min="1" max="10"></calcite-input-number>
+              </calcite-label>
+            </calcite-tab>
+          </calcite-tabs>
+          <calcite-block heading="Output" expanded>
+            <calcite-notice id="net-notice" open kind="brand" width="full"><div slot="message">Choose a tool and click the map.</div></calcite-notice>
+            <calcite-list id="net-directions" label="Directions" selection-mode="none"></calcite-list>
+            <calcite-button id="net-clear" appearance="transparent" kind="neutral" icon-start="trash" width="full">Clear</calcite-button>
+          </calcite-block>
+        </calcite-panel>
+
+        <!-- Buffer -->
+        <calcite-panel data-panel="buffer" heading="Buffer analysis" description="Client-side geometry operators" hidden closable>
+          <calcite-block heading="Geodesic buffer" expanded>
+            <calcite-label>Distance
+              <div class="row">
+                <calcite-input-number id="buf-dist" value="2" min="0.1" step="0.5"></calcite-input-number>
+                <calcite-select id="buf-unit" class="op">
+                  <calcite-option value="kilometers">km</calcite-option>
+                  <calcite-option value="miles">mi</calcite-option>
+                  <calcite-option value="meters">m</calcite-option>
+                </calcite-select>
+              </div>
+            </calcite-label>
+            <calcite-label layout="inline">
+              <calcite-switch id="buf-union"></calcite-switch> Dissolve overlapping buffers
+            </calcite-label>
+            <div class="row">
+              <calcite-button id="buf-click" icon-start="pin-plus">Click the map</calcite-button>
+              <calcite-button id="buf-sketch" appearance="outline" icon-start="pencil">Buffer sketches</calcite-button>
+            </div>
+            <calcite-notice id="buf-notice" open kind="brand" width="full"><div slot="message">The buffer is used to count trailheads and trails inside it.</div></calcite-notice>
+            <calcite-button id="buf-clear" appearance="transparent" kind="neutral" icon-start="trash" width="full">Clear</calcite-button>
+          </calcite-block>
+        </calcite-panel>
+
+        <!-- Terrain and 3D -->
+        <calcite-panel data-panel="terrain" heading="Terrain and 3D" hidden closable>
+          <calcite-block heading="Scene settings" description="Switch to 3D to use these" expanded>
+            <calcite-label layout="inline"><calcite-switch id="imagery-toggle"></calcite-switch> Satellite imagery basemap</calcite-label>
+            <calcite-label>Vertical exaggeration
+              <calcite-slider id="exaggeration" min="1" max="4" step="0.5" value="1" label-handles></calcite-slider>
+            </calcite-label>
+            <calcite-label layout="inline"><calcite-switch id="hillshade-toggle"></calcite-switch> World hillshade overlay</calcite-label>
+          </calcite-block>
+          <calcite-block class="elevation-profile-block" heading="Elevation profile" description="Draw a line across the terrain" expanded>
+            <arcgis-elevation-profile data-view-bound></arcgis-elevation-profile>
+          </calcite-block>
+          <calcite-block heading="Daylight and shadows (3D)" expandable>
+            <p id="daylight-hint" class="hint"></p>
+            <div id="daylight-host"></div>
+          </calcite-block>
+        </calcite-panel>
+
+        <!-- Dashboard -->
+        <calcite-panel data-panel="dashboard" heading="Dashboard" description="Statistics for the current map extent" hidden closable>
+          <div class="kpis">
+            <div class="kpi"><span id="kpi-quakes">–</span><small>Earthquakes in view</small></div>
+            <div class="kpi"><span id="kpi-maxmag">–</span><small>Largest magnitude</small></div>
+            <div class="kpi"><span id="kpi-trailheads">–</span><small>Trailheads in view</small></div>
+          </div>
+          <calcite-block heading="Earthquakes by magnitude" expanded>
+            <div class="chart"><canvas id="chart-mag"></canvas></div>
+          </calcite-block>
+          <calcite-block heading="Earthquakes per day" expanded>
+            <div class="chart"><canvas id="chart-day"></canvas></div>
+          </calcite-block>
+          <calcite-block heading="Trailheads by city (server-side statistics)" expanded>
+            <div class="chart tall"><canvas id="chart-city"></canvas></div>
+          </calcite-block>
+        </calcite-panel>
+
+        <calcite-panel data-panel="about" heading="About this app" hidden closable>
+          <div class="about">
+            <p>A portfolio application that exercises the main ArcGIS Maps SDK for JavaScript developer topics:</p>
+            <ul>
+              <li>2D MapView and 3D SceneView with a shared map</li>
+              <li>Feature layers, GeoJSON, renderers, labels, clustering and heatmaps</li>
+              <li>Popups with Arcade expressions</li>
+              <li>Search (geocoding), layer list, legend, basemap gallery</li>
+              <li>Sketch and the Editor on a client-side layer</li>
+              <li>Attribute, spatial and statistics queries</li>
+              <li>Routing, service areas and closest facility</li>
+              <li>Geodesic buffers with geometry operators</li>
+              <li>Elevation, imagery, elevation profile and daylight in 3D</li>
+              <li>A live chart dashboard</li>
+            </ul>
+            <p>Data: LA County trails (Esri sample services) and the USGS earthquake feed.</p>
+          </div>
+        </calcite-panel>
+      </calcite-shell-panel>
+
+      <div id="view-container">
+        <calcite-notice id="key-banner" kind="warning" icon closable open hidden>
+          <div slot="title">No API key configured</div>
+          <div slot="message">Using an OpenStreetMap basemap. Add <code>VITE_ARCGIS_API_KEY</code> to <code>.env</code> to enable Esri basemaps, geocoding and routing.</div>
+        </calcite-notice>
+      </div>
+    </calcite-shell>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

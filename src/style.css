@@ -1,0 +1,162 @@
+:root {
+  --calcite-color-surface-1: #fffefe;
+  --calcite-color-surface-2: #ffffff;
+  --calcite-color-surface-3: #ffffff;
+  --calcite-color-surface-4: #fffffe;
+  --calcite-color-surface-highlight: #f4fdfe;
+  --calcite-color-background: #ffffff;
+  --calcite-color-foreground-1: #ffffff;
+  --calcite-color-foreground-2: #f7f3f0;
+  --calcite-color-foreground-3: #ffffff;
+  --calcite-color-foreground-current: #ffffff;
+  --calcite-color-brand: #b94f16;
+  --calcite-color-brand-hover: #a94917;
+  --calcite-color-brand-press: #85390f;
+  --calcite-color-brand-underline: rgba(23, 147, 169, 0.4);
+  --calcite-color-text-link: #a94917;
+  --calcite-color-text-highlight: #85390f;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  width: 100%;
+  font-family: var(--calcite-font-family, "Avenir Next", system-ui, sans-serif);
+  background: var(--calcite-color-background, #ffffff);
+}
+
+#view-container {
+  position: relative;
+  height: 100%;
+  width: 100%;
+}
+
+#view-container arcgis-map,
+#view-container arcgis-scene {
+  position: absolute;
+  inset: 0;
+}
+
+#view-container arcgis-map[hidden],
+#view-container arcgis-scene[hidden] {
+  display: none;
+}
+
+#key-banner {
+  position: absolute;
+  z-index: 10;
+  left: 50%;
+  top: 12px;
+  transform: translateX(-50%);
+  width: min(560px, calc(100% - 32px));
+}
+
+.header-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-inline-end: 12px;
+}
+
+calcite-shell-panel {
+  --calcite-shell-panel-width: 360px;
+}
+
+calcite-panel calcite-block calcite-label {
+  margin-block-end: 8px;
+}
+
+calcite-block.elevation-profile-block {
+  min-width: 0;
+}
+
+arcgis-elevation-profile {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-block-end: 8px;
+}
+
+.row > * {
+  flex: 1;
+}
+
+.row .op {
+  flex: 0 0 96px;
+}
+
+.hint {
+  margin: 0 0 12px;
+  font-size: 0.85rem;
+  color: var(--calcite-color-text-3);
+  line-height: 1.4;
+}
+
+calcite-tab {
+  padding: 12px;
+}
+
+calcite-notice {
+  margin-block: 8px;
+}
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 12px;
+}
+
+.kpi {
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
+  border-radius: 6px;
+  background: var(--calcite-color-foreground-2);
+}
+
+.kpi span {
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: var(--calcite-color-text-1);
+}
+
+.kpi small {
+  font-size: 0.7rem;
+  color: var(--calcite-color-text-3);
+}
+
+.chart {
+  position: relative;
+  height: 160px;
+}
+
+.chart.tall {
+  height: 260px;
+}
+
+.about {
+  padding: 12px 16px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--calcite-color-text-2);
+}
+
+@media (max-width: 700px) {
+  calcite-navigation-logo {
+    --calcite-navigation-logo-heading-text-size: 0.9rem;
+  }
+  calcite-shell-panel {
+    --calcite-shell-panel-width: 100vw;
+  }
+}
